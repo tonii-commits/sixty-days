@@ -103,12 +103,13 @@
     return n.replace(/[A-Z0-9&'’-]+/g, (w) => KEEP.test(w) || (w.length <= 3 && !LOWER.test(w)) ? w : w[0] + w.slice(1).toLowerCase());
   };
 
-  // 6. The email. Colorado has a law about offers to file with the Secretary of State for a fee, so the draft follows it and the check enforces it.
+  // 6. The email. Colorado has a law about offers to file with the Secretary of State for a fee, so the draft follows it and the check holds anything that breaks it.
+  // A list of banned words always leaks. So only approved wording passes by itself, and any new sentence goes to a person.
   const NOTICE = "This is an advertisement. This offer is not being made by, or on behalf of, any government agency. You are not required to make any payment or take any other action in response to this offer.";
   const FILE_LINK = "https://www.coloradosos.gov/pubs/business/main.html";
   function draft(x) {
     const others = list((x.proven || []).filter((s) => s !== "CO").map(stateName)), more = x.size > 1 ? `${nice(x.name)} and ${x.size - 1} related ${x.size === 2 ? "company" : "companies"}` : nice(x.name);
-    return `${NOTICE}\n\nHi [first name],\n\nColorado's public site shows ${more} as noncompliant. You can fix that yourself with the state, and you don't need us for it: ${FILE_LINK}\n\nI'm writing because ${others ? `you're also registered in ${others}` : "one missed state is usually how a bigger list slips"}. Discern files the reports and is the registered agent, so every state sits in one place.\n\nWho keeps track of this for you today?\n\n[Your name], Discern\n[Street address]`;
+    return `${NOTICE}\n\nHi [first name],\n\nColorado's public site shows ${more} as noncompliant. You can fix that yourself with the state, and you don't need us for it: ${FILE_LINK}\n\nI'm writing because ${others ? `you're also registered in ${others}` : "when a company is in several states, these are easy to lose track of"}. Discern files the reports and is the registered agent, so every state sits in one place.\n\nWho keeps track of this for you today?\n\n[Your name], Discern\n[Street address]`;
   }
   const phone = (x) => `Hi, I'm with Discern. We're a registered agent, not the state. Colorado's public site shows ${x.size > 1 ? `${nice(x.name)} and ${x.size - 1} related ${x.size === 2 ? "company" : "companies"}` : nice(x.name)} as noncompliant, and you can fix that yourself on their site.${x.proven?.filter((s) => s !== "CO").length ? ` I called because I also see you in ${list(x.proven.filter((s) => s !== "CO").map(stateName))}.` : ""} Who keeps track of all that today?`;
   function checkMessage(text, x) {
@@ -117,10 +118,10 @@
     need(c.startsWith(clean(NOTICE)), "law", "Start with the state's notice, word for word. It has to be the first thing they read.");
     need(/(coloradosos\.gov|sos\.state\.co\.us)/i.test(t), "law", "Say where they can file it themselves, with the state's link.");
     need(/\[street address\]|\b\d{1,6}\s+(\w+\s+){1,3}(st|street|ave|avenue|rd|road|blvd|dr|drive|way|ln|suite|ste)\b/i.test(t), "law", "Add your name and a street address.");
-    need(!/\b(deadline|due (date|by|on)|days? (left|to|remaining)|within \d+|(before|by|until) (the )?(end|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*|mon\w*day|tuesday|wednesday|thursday|friday)|expires?|time is running|tonight|tomorrow|last chance|don't wait|end of (the )?(week|month|year))\b|\b\d+ days?\b|\b\d{1,2}\/\d{1,2}\b/i.test(body), "law", "Take out the deadline. The date tells you who to call first. It can't go in the message.");
-    need(!/\b(must|required to|requires you|have to file|legally|state of colorado (notice|office)|final notice|official notice|compliance (department|division|unit|notice)|invoice|amount due|remit|your state filing (office|unit))\b/i.test(body), "law", "This reads like it came from the state, or like they have to act. Reword it.");
-    need(!/\b(shut ?down|dissolv\w+|lose (your|the) (name|business|company)|penalt\w+|lawsuit|sued|fines|fined|risk|urgent|act fast|immediately|act now|serious)\b/i.test(body), "tone", "Take out the scare words.");
-    need(!/\b(dropped the ball|failed you|let you down|your (agent|registered agent|provider) (missed|failed|forgot|didn'?t)|because of (ct|csc|cogency|northwest|incorp))\b/i.test(body), "facts", "Don't blame their agent. The record doesn't say whose job the report was.");
+    need(!/\b(deadline|due (date|by|on)|days? (left|to|remaining)|within \d+|(before|by|until) (the )?(end|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*|mon\w*day|tuesday|wednesday|thursday|friday)|expires?|time is (running|short)|asap|sixty days|(one|two|three|a few) weeks?|this (week|month|friday)|tonight|tomorrow|last chance|don't wait|end of (the )?(week|month|year))\b|\b\d+ days?\b|\b\d{1,2}\/\d{1,2}\b/i.test(body), "law", "Take out the deadline. The date tells you who to call first. It can't go in the message.");
+    need(!/\b(must|required to|requires you|have to file|legally|state of colorado (notice|office)|final notice|official notice|official message|failure to|need to file|you owe|past due|the state is asking|compliance (department|division|unit|notice)|invoice|amount due|remit|your state filing (office|unit))\b/i.test(body), "law", "This reads like it came from the state, or like they have to act. Reword it.");
+    need(!/\b(shut ?down|dissolv\w+|lose (your|the) (name|business|company)|penalt\w+|lawsuit|sued|fines|fined|risk|urgent|act fast|immediately|act now|revoke\w*|cancel\w*|delinquen\w*|breaking the law|consequences|serious)\b/i.test(body), "tone", "Take out the scare words.");
+    need(!/\b(dropped the ball|failed you|let you down|your (agent|registered agent|provider) (missed|failed|forgot|didn'?t|isn'?t)|because of (ct|csc|cogency|northwest|incorp)|(ct|csc|cogency|northwest|incorp|corporation) (missed|failed|forgot|should have))\b/i.test(body), "facts", "Don't blame their agent. The record doesn't say whose job the report was.");
     if (x) {
       const shown = new Set([...(x.proven || []), x.home, x.state, "CO"].filter(Boolean)), named = Object.entries(STATES).filter(([n]) => new RegExp(`\\b${n}\\b`, "i").test(body)).map(([, code]) => code).filter((code) => !shown.has(code) && !(code === "VA" && /west virginia/i.test(body)));
       need(!named.length, "facts", `${list(named.map(stateName))} isn't proven for this company. Take it out.`);
@@ -129,7 +130,15 @@
     const n = body.replace(/https?:\S+/g, "").trim().split(/\s+/).filter(Boolean).length, q = (body.replace(/https?:\S+/g, "").match(/\?/g) || []).length;
     need(n <= 110, "tone", `It's ${n} words without the notice. Keep it under 110.`);
     need(q === 1, "tone", q ? "Ask one question, not several." : "End with one easy question.");
-    return { ok: !out.length, words: n, problems: out };
+    const fresh = newLines(body, x);
+    return { ok: !out.length && !fresh.length, state: out.length ? "hold" : fresh.length ? "read" : "pass", words: n, problems: out, fresh };
+  }
+  // Sentences nobody has approved yet. A greeting, a name line and an address line can change freely.
+  const sentences = (s) => s.replace(/https?:\S+/g, "").replace(/\b(Inc|Co|Corp|Ltd|L\.L\.C|L\.P|P\.C)\.(?=[\s,])/gi, "$1").split(/\n+|(?<=[.?!:])\s+/).map(clean).filter(Boolean);
+  function newLines(body, x) {
+    const any = { name: "the company", size: 1, proven: [] }, known = new Set(sentences(draft(x || any).replace(NOTICE, "")));
+    const parts = body.replace(/https?:\S+/g, "").replace(/\b(Inc|Co|Corp|Ltd|L\.L\.C|L\.P|P\.C)\.(?=[\s,])/gi, "$1").split(/\n+|(?<=[.?!:])\s+/).map((s) => s.trim()).filter((s) => clean(s));
+    return parts.filter((s) => !known.has(clean(s)) && !/^hi [\p{L}'’\- ]{1,30},?$/iu.test(s) && !/^[\p{L}'’\-. ]{2,40}, Discern$/iu.test(s) && !/^\d{1,6} [\w .,#\-]{5,90}$/.test(s));
   }
 
   // 7. Sending. Reads a domain's public email records, plans the ramp and says when to stop.

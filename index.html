@@ -45,6 +45,8 @@ header :focus-visible{outline-color:var(--sky)}
 .source{margin-top:34px;font-size:14.5px;color:#ecd6dc;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .source a{color:#fff}
 
+.sort{display:block;margin:0 0 18px;font-size:15px}
+.sort select{font:inherit;font-weight:600;color:inherit;background:#fff;border:1px solid #c9bbbf;border-radius:7px;padding:6px 8px;margin-left:4px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 18px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 14px;cursor:pointer;font-size:15px;font-weight:600;line-height:1.35;text-align:left}
 .chip:hover{border-color:var(--wine)}
@@ -86,6 +88,7 @@ header :focus-visible{outline-color:var(--sky)}
 .law li:last-child{border-bottom:1px solid var(--line)}
 textarea{width:100%;min-height:430px;border:1px solid #c9bbbf;border-radius:8px;padding:16px 18px;font-size:16px;line-height:1.5;resize:vertical;display:block}
 .result{margin-top:14px;border-radius:8px;padding:14px 18px;background:var(--sky-soft);color:#0f3d56;font-weight:600}
+.result.read{background:#fbf3dc;color:#5b4204}
 .result.bad{background:#fbeaec;color:#7c1021}
 .result ul{margin:6px 0 0;padding-left:19px;font-weight:500}
 .result li{margin:4px 0}
@@ -142,7 +145,7 @@ footer p{max-width:78ch}
 <header><div class="wrap">
   <div class="bar"><b>Sixty Days</b><nav aria-label="Sections"><a href="#list">Who to call</a><a href="#email">The email</a><a href="#sending">Sending</a><a href="#website">The website</a><a href="#runs">How it runs</a></nav></div>
   <h1>When a company misses its Colorado report, it gets about 60 days.</h1>
-  <p class="lede">That's when a call from Discern helps most. This finds those companies in free public records, checks they're still active somewhere else, and says who to call first.</p>
+  <p class="lede">That's when a call from Discern can really help. This finds those companies in free public records, checks they're still active somewhere else, and says who to call first.</p>
   <div class="tracks" id="tracks"></div>
   <p class="source" id="source" role="status"></p>
 </div></header>
@@ -152,16 +155,17 @@ footer p{max-width:78ch}
   <h2>Who to call first</h2>
   <p class="lede">Late often just means a company closed. So nobody gets called first until another state shows the same company, with the same home state, still active.</p>
   <div class="chips" id="tiers" role="group" aria-label="Which companies to show"></div>
+  <label class="sort">Sort by <select id="sort"><option value="best">Best to call</option><option value="big">Most registrations</option><option value="soon">Least time left</option></select></label>
   <div class="board"><div><ul class="rows" id="rows"></ul><button class="more" id="more" hidden>Show more</button></div><div class="sticky" id="side"></div></div>
 </div></section>
 
 <section id="email"><div class="wrap">
   <h2>Colorado has a law about this kind of email</h2>
-  <p class="lede">If you offer to file with the state for a fee, there are things you have to say and things you can't. Break it and it counts as a deceptive trade practice. So every message gets checked before a person sends it.</p>
+  <p class="lede">If a message offers to file with the state for a fee and could pass for a bill or a legal duty, there are things it has to say and things it can't. Breaking that is a deceptive trade practice. A plain sales email may fall outside it. I'd follow it anyway.</p>
   <div class="two">
     <div>
       <h3>What the check looks for</h3>
-      <ul class="law"><li>The state's notice comes first, word for word.</li><li>It says where they can file it themselves.</li><li>It has your name and a street address.</li><li>There's no deadline in it. The 60 days tell you who to call. They stay out of the message.</li><li>Nothing sounds like it came from the state.</li><li>It doesn't blame their agent. The record doesn't say whose job the report was.</li><li>It only names states where we found them.</li></ul>
+      <ul class="law"><li>The state's notice comes first, word for word.</li><li>It says where they can file it themselves.</li><li>It has your name and a street address.</li><li>There's no deadline in it. The 60 days tell you who to call. They stay out of the message.</li><li>Nothing sounds like it came from the state.</li><li>It doesn't blame their agent. The record doesn't say whose job the report was.</li><li>It only names states where we found them.</li><li>Any sentence nobody has approved goes to a person, even if it breaks no rule.</li></ul>
       <p class="small" style="margin-top:16px">This is my reading of <a id="lawlink">the law</a>, not legal advice. It leaves out people you already do business with, but these companies aren't customers yet. Your lawyer should approve the wording once.</p>
     </div>
     <div>
@@ -189,8 +193,8 @@ footer p{max-width:78ch}
       <p class="big" id="plan" role="status"></p>
       <div class="ramp" id="ramp"></div>
       <p class="small">Emails a day while the new mailboxes warm up. <span id="month"></span> 25 a day per mailbox and two mailboxes per domain are my starting points. Your own numbers replace them.</p>
-      <h3 style="margin-top:26px">When it stops</h3>
-      <ul class="law" style="margin-top:10px"><li><b>0.3% marked as spam:</b> stop that day. It's Gmail's limit.</li><li><b>3% bounce:</b> stop and clean the list. That one's mine.</li><li><b>0.1% marked as spam:</b> cut the volume in half and fix the message.</li></ul>
+      <h3 style="margin-top:26px">When it waits or stops</h3>
+      <ul class="law" style="margin-top:10px"><li><b>Before every step up:</b> send to test inboxes at Gmail and Outlook. If it lands in spam, the volume stays put.</li><li><b>0.3% marked as spam:</b> stop that day. It's Gmail's limit.</li><li><b>3% bounce:</b> stop and clean the list. That one's mine.</li><li><b>0.1% marked as spam:</b> cut the volume in half and fix the message.</li></ul>
     </div>
   </div>
 </div></section>
@@ -204,13 +208,13 @@ footer p{max-width:78ch}
       <div class="group"><h3>Who they are</h3><div class="chips" id="who" role="group" aria-label="Who they are"></div></div>
       <label class="tick"><input type="checkbox" id="asked">They asked for a demo</label>
     </div>
-    <div><div class="answer" id="answer" role="status"></div><p class="small" style="margin-top:14px">Every visit is saved with the page and where they came from, even when nobody's told. That's how you find out later which pages lead to customers.</p></div>
+    <div><div class="answer" id="answer" role="status"></div><p class="small" style="margin-top:14px">Every visit is saved with the page and where they came from, even when nobody's told. Match those to new customers later and you know which pages work.</p></div>
   </div>
 </div></section>
 
 <section id="agents"><div class="wrap">
   <h2>Does the agent make a difference?</h2>
-  <p class="lede">Out-of-state companies that registered in Colorado since 2023, by the agent on file. The bar is how many aren't in good standing.</p>
+  <p class="lede">Out-of-state companies that registered in Colorado since 2023, by the agent on file. The bar is how many are noncompliant or delinquent.</p>
   <div class="agents" id="agentbars"></div>
   <p class="lede" id="agentsay" style="color:var(--ink);margin-top:28px"></p>
 </div></section>
@@ -223,7 +227,7 @@ footer p{max-width:78ch}
       <h3>What happens when something breaks</h3>
       <p style="margin-top:8px">If the registry doesn't answer, Slack says the list didn't run. It never shows an empty list as a quiet day. If one state is down, the message names it.</p>
       <h3 style="margin-top:22px">How you'd know it works</h3>
-      <p style="margin-top:8px">One in five companies is left alone on purpose. Plenty will fix it by themselves, and we shouldn't take credit for those.</p>
+      <p style="margin-top:8px">One in five companies is left alone on purpose. From December 28 to 29 the list went from 1,018 to 1,005, and we hadn't called anyone. Those would've happened without us, so we shouldn't take credit for them.</p>
       <h3 style="margin-top:22px">What's real today</h3>
       <p style="margin-top:8px">The records, the ranking and the checks. The workflow was run in n8n with stand-ins for HubSpot, Slack and the registries. It isn't connected to your accounts, and nobody has been contacted. HubSpot is my guess at your CRM, and it's one step to swap.</p>
     </div>
@@ -232,15 +236,15 @@ footer p{max-width:78ch}
 
 <section><div class="wrap">
   <h2>My first 30 days</h2>
-  <div class="weeks"><div><h3>Week 1</h3><p>Sit in on calls. Ask which of these companies the team would have wanted, and fix the ranking from that.</p></div><div><h3>Week 2</h3><p>Connect HubSpot and Slack. Buy and warm up separate domains. Get the wording approved.</p></div><div><h3>Week 3</h3><p>Start with calls, not email. Add Texas, and the companies whose reports are due next month.</p></div><div><h3>Week 4</h3><p>Report meetings from the list against the ones left alone. Keep it, change it or kill it.</p></div></div>
+  <div class="weeks"><div><h3>Week 1</h3><p>Sit in on calls. Ask which of these companies the team would have wanted, and fix the ranking from that.</p></div><div><h3>Week 2</h3><p>Connect your CRM and Slack. Buy and warm up separate domains. Get the wording approved.</p></div><div><h3>Week 3</h3><p>Start with calls, not email. Add the Texas franchise tax file, and the companies whose reports are due next month.</p></div><div><h3>Week 4</h3><p>Report meetings from the list against the ones left alone. Keep it, change it or kill it.</p></div></div>
 </div></section>
 
 <section><div class="wrap">
   <h2>Where the job post shows up</h2>
   <table><tbody>
     <tr><th scope="row">Find signals in data</th><td>Four state registries, no bought list. It handles one agent with many spellings, shared mail drops, and names that match the wrong company.</td></tr>
-    <tr><th scope="row">Own email and deliverability</th><td>The domain check, the ramp, and three rules for when to stop.</td></tr>
-    <tr><th scope="row">Build and harden sales systems</th><td>One set of rules behind the page, the workflow, the SQL and five Claude tools, so they can't disagree. It's tested and written down.</td></tr>
+    <tr><th scope="row">Own email and deliverability</th><td>The domain check, the inbox test, the ramp, and clear rules for when to stop.</td></tr>
+    <tr><th scope="row">Build and harden sales systems</th><td>One set of rules behind the page, the workflow and five Claude tools, and a SQL version that's tested against it. There's a guide for running it, fixing it and adding a state.</td></tr>
     <tr><th scope="row">Turn traffic into pipeline</th><td>What a visitor read, matched with their state record and HubSpot, sent to one person.</td></tr>
     <tr><th scope="row">Go beyond the core</th><td>Companies that share an address and an agent become one buyer, sized at your $350 list price. That's the way into bigger accounts.</td></tr>
   </tbody></table>
@@ -253,14 +257,14 @@ footer p{max-width:78ch}
   <div class="links" id="links"></div>
 </div></footer>
 
-<script src="data.js?v=1"></script><script src="rules.js?v=1"></script><script src="registry.js?v=1"></script>
+<script src="data.js?v=2"></script><script src="rules.js?v=2"></script><script src="registry.js?v=2"></script>
 <script>
 const D = DATA, R = RULES, $ = (id) => document.getElementById(id), n = (x) => x.toLocaleString("en-US"), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MONTHS = "January February March April May June July August September October November December".split(" "), nice = (d) => `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8)}`;
 const ICON = { plus: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#bcdcf0"/><path d="M5 9.3l2.7 2.7L13 6.6" fill="none" stroke="#0f3d56" stroke-width="2"/></svg>', minus: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#f4d3d9"/><path d="M5 9h8" stroke="#7c1021" stroke-width="2"/></svg>', note: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="#a89b9f" stroke-width="1.6"/><path d="M9 8v5M9 5v1.4" stroke="#655c5f" stroke-width="1.8"/></svg>' };
 ICON.bad = ICON.minus; ICON.stop = ICON.minus;
 const TIERS = { call: "Call first", check: "Check first", leave: "Leave it" };
-const S = { rows: D.ROWS, hits: D.ELSEWHERE, today: D.SAVED_ON, live: false, tier: "call", show: 10, pick: null, list: [] };
+const S = { rows: D.ROWS, hits: D.ELSEWHERE, today: D.SAVED_ON, live: false, tier: "call", sort: "best", show: 10, pick: null, list: [] };
 const link = (k, t) => `<a href="${D.SOURCES[k][1]}" target="_blank" rel="noopener">${t || D.SOURCES[k][0]}</a>`;
 const record = (id) => `https://www.sos.state.co.us/biz/BusinessEntityDetail.do?quitButtonDestination=BusinessEntityResults&nameTyp=ENT&masterFileId=${id}&entityId2=${id}&fileId=${id}&srchTyp=ENTITY`;
 const others = (x) => x.proven.filter((s) => s !== "CO").map(R.stateName), daysWord = (d) => d === 1 ? "day left" : "days left", title = (x) => R.nice(x.name) + (x.size > 1 ? ` and ${x.size - 1} more` : "");
@@ -273,7 +277,7 @@ function tracks() {
   $("tracks").innerHTML = all.map(({ t, count }) => { const total = Math.round((Date.parse(t.last) - Date.parse(t.due)) / 864e5); return `<div class="track"><div><strong>${n(count)}</strong><span>companies, due ${nice(t.due)}</span></div><div class="days" role="img" aria-label="${total - t.days} of ${total} days used">${Array.from({ length: total }, (_, i) => `<i${i >= total - t.days ? ' class="left"' : ""}></i>`).join("")}</div><div class="end"><strong>${t.days || "Today"}</strong><span>${t.days ? daysWord(t.days) : "is the last day"}</span></div></div>`; }).join("");
 }
 const say = (t) => { $("source").innerHTML = t; };
-function savedNote(tried) { say(`<span>${tried ? "The live registries can't be reached from here, so this is a" : "Showing a"} saved copy from December 28, 2026.</span><span>The two counts cover every out-of-state company. The list below has ${n(D.ROWS.length)} of them.</span>${link("registry", "Open the registry")}`); }
+function savedNote(tried) { say(`<span>${tried ? "The live registries can't be reached from here, so this is a" : "Showing a"} saved copy from December 29, 2026.</span><span>The two counts cover every out-of-state company. The list below has ${n(D.ROWS.length)} of them.</span>${link("registry", "Open the registry")}`); }
 
 function draw() {
   S.list = R.rank(S.rows, S.hits, S.today).filter((x) => x.tier !== "skip");
@@ -281,6 +285,7 @@ function draw() {
   if (!count(S.tier)) S.tier = ["call", "check", "leave"].find(count) || "call";
   $("tiers").innerHTML = Object.entries(TIERS).map(([k, v]) => `<button class="chip" data-tier="${k}" aria-pressed="${k === S.tier}">${v} ${n(count(k))}</button>`).join("");
   const mine = S.list.filter((x) => x.tier === S.tier);
+  if (S.sort === "big") mine.sort((a, b) => b.worth - a.worth || b.points - a.points); if (S.sort === "soon") mine.sort((a, b) => a.days - b.days || b.points - a.points);
   if (!mine.some((x) => x.id === S.pick)) S.pick = mine[0]?.id ?? null;
   $("rows").innerHTML = mine.slice(0, S.show).map((x) => `<li><button class="row" data-id="${x.id}" aria-expanded="${x.id === S.pick}"><span class="num">${x.days}<small>${daysWord(x.days)}</small></span><span><b>${esc(title(x))}</b><small>${esc([x.agent, others(x).length ? `active in ${R.list(others(x))}` : "not seen active anywhere else"].join(", "))}</small></span></button></li>`).join("");
   $("more").hidden = mine.length <= S.show;
@@ -293,7 +298,7 @@ function card() {
   el.innerHTML = `<span class="verdict ${x.tier}">${TIERS[x.tier]}</span><h3>${esc(title(x))}</h3>
     ${x.size > 1 ? `<p class="small" style="margin-top:6px">${esc(R.list(x.companies.slice(0, 8).map((c) => R.nice(c.name))))}${x.size > 8 ? ` and ${x.size - 8} more` : ""}</p>` : ""}
     <ul class="why">${x.reasons.map(([k, t]) => `<li class="${k}">${ICON[k]}<span>${esc(t)}</span></li>`).join("")}</ul>
-    <div class="facts"><div><span>Based in</span><b>${esc([R.nice(String(x.city || "").toUpperCase()), x.state].filter(Boolean).join(", ") || "Not listed")}</b></div><div><span>Home state</span><b>${esc(R.stateName(x.home) || "Not listed")}</b></div><div><span>Registrations found</span><b>${x.registrations}, about $${n(x.worth)} a year</b></div>${x.tier === "leave" ? "" : "<div><span>Ask for</span><b>The CFO, controller or general counsel</b></div>"}</div>
+    <div class="facts"><div><span>Based in</span><b>${esc([R.nice(String(x.city || "").toUpperCase()), x.state].filter(Boolean).join(", ") || "Not listed")}</b></div><div><span>Home state</span><b>${esc(R.stateName(x.home) || "Not listed")}</b></div><div><span>Registrations found so far</span><b>${x.registrations}, about $${n(x.worth)} a year</b></div>${x.tier === "leave" ? "" : "<div><span>Ask for</span><b>The CFO, controller or general counsel</b></div>"}</div>
     <div class="say"><h3 style="font-size:17px">${x.tier === "call" ? "What to say on the phone" : x.tier === "check" ? "What to say, once a person has checked" : "Why there's no script"}</h3><p>${x.tier === "leave" ? "No other state shows this company as active. Don't spend a call on it." : esc(R.phone(x))}</p>
     <div class="btns">${x.tier === "leave" ? "" : '<button class="btn" data-copy>Copy it</button><a class="btn plain" href="#email">See the email</a>'}<a class="btn plain" href="${record(x.id)}" target="_blank" rel="noopener">Open the state's record</a></div></div>`;
   el.querySelector("[data-copy]")?.addEventListener("click", () => copy(R.phone(x)));
@@ -301,12 +306,13 @@ function card() {
 }
 $("rows").addEventListener("click", (e) => { const b = e.target.closest(".row"); if (!b) return; const same = S.pick === b.dataset.id, small = matchMedia("(max-width:900px)").matches; S.pick = b.dataset.id; if (same && small && b.nextElementSibling) { b.nextElementSibling.remove(); b.setAttribute("aria-expanded", "false"); return; } document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-expanded", r === b)); card(); loadEmail(true); if (small) b.scrollIntoView({ block: "start" }); });
 $("tiers").addEventListener("click", (e) => { const b = e.target.closest("[data-tier]"); if (!b) return; S.tier = b.dataset.tier; S.show = 10; S.pick = null; draw(); document.querySelector(`[data-tier="${S.tier}"]`).focus(); });
+$("sort").addEventListener("change", (e) => { S.sort = e.target.value; S.show = 10; S.pick = null; draw(); });
 $("more").addEventListener("click", () => { S.show += 20; draw(); });
 matchMedia("(max-width:900px)").addEventListener("change", card);
 
 let emailFor = null, touched = false;
 function loadEmail(force) { const x = S.list.find((y) => y.id === S.pick); if (!x || (touched && !force)) return; emailFor = x; touched = false; $("msglabel").textContent = `The email to ${title(x)}`; $("msg").value = R.draft(x); checkMsg(); }
-function checkMsg() { const r = R.checkMessage($("msg").value, emailFor), el = $("msgresult"); el.className = r.ok ? "result" : "result bad"; el.innerHTML = r.ok ? "It passes. A person still reads it and sends it." : `Hold it. ${r.problems.length === 1 ? "One thing" : `${r.problems.length} things`} to fix:<ul>${r.problems.map((p) => `<li>${esc(p.say)}</li>`).join("")}</ul>`; $("copymsg").disabled = !r.ok; $("copymsg").style.opacity = r.ok ? 1 : .45; }
+function checkMsg() { const r = R.checkMessage($("msg").value, emailFor), el = $("msgresult"); el.className = { pass: "result", read: "result read", hold: "result bad" }[r.state]; el.innerHTML = r.state === "pass" ? "It passes. Every line is approved wording, and a person still sends it." : r.state === "read" ? `No rule is broken, but ${r.fresh.length === 1 ? "this line is" : "these lines are"} new. A person has to approve ${r.fresh.length === 1 ? "it" : "them"}:<ul>${r.fresh.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : `Hold it. ${r.problems.length === 1 ? "One thing" : `${r.problems.length} things`} to fix:<ul>${r.problems.map((p) => `<li>${esc(p.say)}</li>`).join("")}</ul>`; $("copymsg").disabled = !r.ok; $("copymsg").style.opacity = r.ok ? 1 : .45; }
 $("msg").addEventListener("input", () => { touched = true; checkMsg(); });
 $("copymsg").addEventListener("click", () => copy($("msg").value));
 $("resetmsg").addEventListener("click", () => loadEmail(true));

@@ -38,9 +38,10 @@ test("a name match needs the same home state", () => {
   assert.equal(R.elsewhere(row(), hit())[0].match, true); assert.equal(R.elsewhere(row(), hit({ home: "Texas" }))[0].match, false); assert.equal(R.elsewhere(row(), hit({ home: "" }))[0].match, null);
   assert.equal(R.elsewhere(row(), hit({ name: "ACME HOLDINGS INC" })).length, 0);
 });
-test("real cases: Redapt's New York match has the wrong home state, and Propel's Oregon match has the right one", () => {
+test("real cases: Redapt's New York match has the wrong home state, and one wrong match doesn't cancel a right one", () => {
   assert.deepEqual(find("Redapt, Inc.").proven, []); assert.equal(find("Redapt, Inc.").tier, "check");
-  assert.deepEqual(find("Propel PEO, Inc.").proven, ["OR"]);
+  const two = R.rate({ id: "1", companies: [row({ entityname: "Propel PEO, Inc.", home: "SC" })] }, [{ state: "NY", name: "PROPEL PEO, INC.", home: "North Carolina", status: "Active" }, { state: "OR", name: "PROPEL PEO, INC.", home: "SC", status: "Active" }], D.SAVED_ON);
+  assert.deepEqual(two.proven, ["OR"]); assert.ok(two.reasons.some((r) => /different home state/.test(r[1])));
 });
 test("nobody is called first unless they're proven in business", () => {
   for (const x of ranked.filter((y) => y.tier === "call")) assert.ok(x.proven.length, x.name);
@@ -63,6 +64,12 @@ test("the email check holds scare words, blame and facts that aren't proven", ()
   held(good(rel).replace("New York", "Florida"), /Florida/); held(good(rel).replace(/Relativity Space, Inc\./g, "your company"), /Name the company/);
   held(add("Did you know? Can we talk?"), /one question/); held(add("word ".repeat(80)), /under 110/);
 });
+test("a bad line never passes, whatever words it uses", () => {
+  const lines = ["You have sixty days.", "You have two weeks to fix it.", "Please respond ASAP.", "Failure to file has consequences.", "Colorado will revoke your registration.", "You owe the state a report.", "This is an official message.", "Your window closes this month.", "Avoid delinquency.", "Pay the $75 now.", "Your current agent isn't doing their job.", "CT Corporation missed this one.", "Things get worse a little later.", "Thirty four sunrises remain.", "The clock started already.", "Your peers have all sorted this out."];
+  for (const s of lines) assert.equal(R.checkMessage(add(s), rel).ok, false, s);
+});
+test("a harmless new line goes to a person, and it isn't called a problem", () => { const r = R.checkMessage(add("Happy to send what I found."), rel); assert.deepEqual([r.state, r.problems.length, r.fresh], ["read", 0, ["Happy to send what I found."]]); });
+test("a real name, sender and address still pass", () => { const r = R.checkMessage(good(rel).replace("[first name]", "Dana").replace("[Your name]", "Sam O'Neil").replace("[Street address]", "100 Main Street, Suite 4, San Mateo 94401"), rel); assert.equal(r.state, "pass", JSON.stringify(r)); });
 test("an address counts as an address, and a real one passes", () => assert.ok(R.checkMessage(good(rel).replace("[Street address]", "100 Main Street, San Mateo, CA").replace(", CA", ""), rel).ok));
 
 test("the domain check reads real records", () => {

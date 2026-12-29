@@ -1,7 +1,7 @@
-// A saved copy of real public records, read on December 28, 2026. The page uses it only when the live registries can't be reached.
+// A saved copy of real public records, read on December 29, 2026. The page uses it only when the live registries can't be reached.
 // No person's name or street address is kept. "owner" is a number we gave to companies that share one address, so the address itself stays out.
 (function (root) {
-  const SAVED_ON = "2026-12-28";
+  const SAVED_ON = "2026-12-29";
   // id | name | registered agent on file | city | state | home state | formed or registered | shared address
   const ROWS = `
 20191632335|Everdays, Inc.|C T CORPORATION SYSTEM|Birmingham|MI|DE|2019-08-05|
@@ -14,8 +14,6 @@
 20191637061|Coherent Aerospace & Defense, Inc.|CORPORATION SERVICE COMPANY|Murrieta|CA|CA|2019-08-07|
 20101458077|Bell Lumber & Pole Company|C T CORPORATION SYSTEM|Saint Paul|MN|Minnesota|2010-08-16|A1
 20101460405|Bell Timber, Inc.|C T CORPORATION SYSTEM|Saint Paul|MN|Minnesota|2010-08-17|A1
-20111442309|Colin Construction Company, Inc.|INCORP SERVICES, INC.|Auburn|CA|CA|2011-08-02|
-20141503320|Propel PEO, Inc.|CORPORATE CREATIONS NETWORK INC.|Greenville|SC|SC|2014-08-21|
 20151518393|Insurance Specialists, Inc.|Registered Agent Solutions, Inc.|Atlanta|GA|GA|2015-08-11|
 20161595114|Category 5 Steel, Inc.|INCORP SERVICES, INC.|Spokane Valley|WA|WA|2016-08-31|
 20171626137|Hand Held Products, Inc.|COGENCY GLOBAL INC.|Charlotte|NC|DE|2017-08-22|
@@ -92,7 +90,7 @@
 20201790367|GREEN TREE CORP.|BUSINESS FILINGS INCORPORATED|Wilmington|DE|DE|2020-09-14|DROP
 `.trim().split("\n").map((l) => { const [entityid, entityname, agent, city, state, home, formed, addr] = l.split("|"); return { entityid, entityname, agent, city, state, home, formed, status: "Noncompliant", owner: addr && addr !== "DROP" ? addr : null }; });
 
-  // What New York, Texas, Connecticut and Oregon show for the same names, read the same day.
+  // What New York, Texas, Connecticut and Oregon show for the same names, read the evening of December 28.
   // state | name | home state it lists | status words
   const ELSEWHERE = `
 NY|AHERN RENTALS, INC.|Nevada|Active
@@ -114,7 +112,6 @@ NY|HARTE-HANKS DIRECT, INC.||Active
 NY|HARTE HANKS, INC.|Delaware|Active
 NY|HUNTINGTON SECURITIES, INC.|Delaware|Active
 NY|MODERNA US, INC.|Delaware|Active
-NY|PROPEL PEO, INC.|North Carolina|Active
 NY|REDAPT, INC.|Texas|Active
 NY|RELATIVITY SPACE, INC.|Delaware|Active
 NY|SENTRA, INC.|Delaware|Active
@@ -133,7 +130,6 @@ CT|CW GOVERNMENT TRAVEL, INC.||Active
 CT|GETMED STAFFING, INC.|NE|Active, annual report past due
 CT|HUNTINGTON SECURITIES, INC.||Active
 CT|MODERNA US, INC.||Active
-CT|PROPEL PEO, INC.||Active
 CT|RELATIVITY SPACE, INC.|DELAWARE|Active
 CT|Speakerbus Incorporated||Active, annual report past due
 CT|USV OPTICAL, INC.|TX|Active, annual report past due
@@ -141,7 +137,6 @@ CT|USV OPTICAL, INC.|PA|Withdrawn
 OR|ALT LEGAL, INC.|DE|Active
 OR|AHERN RENTALS, INC.|NV|Active
 OR|GETMED STAFFING, INC.|NE|Active
-OR|PROPEL PEO, INC.|SC|Active
 OR|CW GOVERNMENT TRAVEL, INC.|DE|Active
 OR|UNISON SOLUTIONS, INC.|IA|Active
 OR|TROVATRIP, INC.|DE|Active
@@ -157,17 +152,17 @@ OR|CHECKBOOK PAYMENT HOLDINGS INC.|DE|Active
 `.trim().split("\n").map((l) => { const [state, name, home, status] = l.split("|"); return { state, name, home, status }; });
 
   // Counts across the whole registry on the same day, out-of-state companies only. m = month the company registered.
-  const COUNTS = { missed: 1333, byMonth: { 1: 21, 2: 35, 3: 67, 4: 47, 5: 13, 6: 26, 7: 19, 8: 497, 9: 521, 10: 29, 11: 31, 12: 27 } };
+  const COUNTS = { missed: 1315, dayBefore: 1018, byMonth: { 1: 20, 2: 35, 3: 66, 4: 47, 5: 13, 6: 25, 7: 19, 8: 486, 9: 519, 10: 28, 11: 31, 12: 26 } };
   // Out-of-state companies registered since 2023, by the agent on file. The same agent's different spellings are added together.
   const AGENTS = [
-    { name: "CT Corporation", good: 4942 + 144, missed: 49 + 1, delinquent: 265 + 54 },
-    { name: "CSC", good: 5996, missed: 27, delinquent: 194 },
+    { name: "CT Corporation", good: 4948 + 144, missed: 49 + 1, delinquent: 264 + 54 },
+    { name: "CSC", good: 6003, missed: 27, delinquent: 194 },
     { name: "Registered Agent Solutions", good: 968, missed: 27, delinquent: 95 },
-    { name: "Cogency Global", good: 1783, missed: 17, delinquent: 87 },
-    { name: "Northwest", good: 2715, missed: 38, delinquent: 232 },
+    { name: "Cogency Global", good: 1785, missed: 17, delinquent: 87 },
+    { name: "Northwest", good: 2718, missed: 38, delinquent: 232 },
     { name: "Discern", good: 79, missed: 0, delinquent: 0 },
   ];
-  // discern.com's public email records, read the same day.
+  // discern.com's public email records, read the evening of December 28. The report address is left out.
   const DOMAIN = { domain: "discern.com", mx: ["1 aspmx.l.google.com."], txt: ["v=spf1 include:_spf.google.com ~all"], dmarc: ["v=DMARC1; p=quarantine; pct=100; rua=mailto:reports@example.com"], dkim: ["v=DKIM1; k=rsa; p=MIIB"] };
   const SOURCES = {
     registry: ["Colorado's business registry", "https://data.colorado.gov/Business/Business-Entities-in-Colorado/4ykn-tg5h"],

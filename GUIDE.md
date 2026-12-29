@@ -40,6 +40,14 @@ Companies are joined when they share an address and either the same known agent 
 | "HubSpot didn't answer" | Check for an owner before anyone calls. |
 | "Nobody new to call today" | It read the registry, and it's a real zero. |
 
+## The email check
+
+- **Pass:** every sentence is approved wording and no rule is broken.
+- **Read:** no rule is broken, but a sentence is new. A person approves it.
+- **Hold:** it breaks a rule. Fix it.
+
+To approve a sentence for good, change `draft` in `rules.js` and add a test.
+
 ## Tell if it works
 
 One in five companies that make "Call first" is left alone. The Slack message shows how many in each group left the state's missed list in time. Compare meetings the same way.

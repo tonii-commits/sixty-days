@@ -10,9 +10,9 @@ I made this for Discern's GTM Engineer, Growth role. It's an unofficial sample, 
 
 ## What I found
 
-- On December 28, 2026, 1,018 out-of-state companies were in the window: 497 with three days left and 521 with 34.
+- On December 29, 2026, 1,005 out-of-state companies were in the window: 486 with two days left and 519 with 33. The day before it was 1,018. Companies fix these on their own, so one in five is left alone to show what the calls really add.
 - A late report often just means a company closed. So nobody gets called first until another state shows the same company, with the same home state, still active.
-- Colorado has a [law about offers to file with the state for a fee](https://colorado.public.law/statutes/crs_6-1-733). It needs a notice at the top and keeps deadlines out. The email check enforces it.
+- Colorado has a [law about offers to file with the state for a fee](https://colorado.public.law/statutes/crs_6-1-733). It needs a notice at the top and keeps deadlines out. A list of banned words let 22 of 23 bad lines through when I tested it. So now only approved wording passes, and any new sentence goes to a person.
 - A name match isn't enough. Redapt in New York and Redapt in Colorado list different home states, so a person checks that one.
 
 ## What's in here
