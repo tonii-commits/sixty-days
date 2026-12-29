@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sixty Days: who to call when a state report is missed</title>
+<meta name="description" content="Finds companies that just missed a Colorado report, checks they're still active somewhere else and says who to call first. An unofficial sample for Discern.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23611a2e'/%3E%3Cg fill='%23bcdcf0'%3E%3Crect x='19' y='7' width='3' height='18' rx='1'/%3E%3Crect x='24' y='7' width='3' height='18' rx='1'/%3E%3C/g%3E%3Cg fill='%23965266'%3E%3Crect x='5' y='7' width='3' height='18' rx='1'/%3E%3Crect x='9.7' y='7' width='3' height='18' rx='1'/%3E%3Crect x='14.4' y='7' width='3' height='18' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Public Sans";src:url(fonts/public-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--wine:#611a2e;--wine-deep:#4b1122;--wine-soft:#f7eef0;--used:#8a4458;--sky:#bcdcf0;--sky-soft:#eaf4fa;--sky-ink:#17506e;--ink:#1d1a1b;--mute:#655c5f;--line:#e2d9db;--red:#a3162c;--wide:1120px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:400 17px/1.55 "Public Sans",system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--wide);margin:0 auto;padding:0 24px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,5.4vw,60px);line-height:1.06;letter-spacing:-.03em;font-weight:750;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.14;letter-spacing:-.022em;font-weight:740;max-width:24ch;text-wrap:balance}
+h3{font-size:18px;line-height:1.35;font-weight:700}
+a{color:var(--wine);text-underline-offset:3px;text-decoration-thickness:1px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2c86b8;outline-offset:2px;border-radius:4px}
+.lede{color:var(--mute);max-width:62ch;margin-top:14px}
+.small{font-size:14.5px;color:var(--mute)}
+section{padding:76px 0}
+section+section{border-top:1px solid var(--line)}
+
+header{background:var(--wine);color:#fff;padding-bottom:60px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0 60px;font-size:15px}
+.bar b{font-weight:750;font-size:18px;letter-spacing:-.01em}
+.bar nav{display:flex;gap:22px}
+.bar a{color:#fff;text-decoration:none}
+.bar nav a:hover{text-decoration:underline}
+header .lede{color:#ecd6dc;font-size:19px;margin-top:20px}
+header :focus-visible{outline-color:var(--sky)}
+.tracks{margin-top:52px;display:grid;gap:30px}
+.track{display:grid;grid-template-columns:200px 1fr 118px;gap:24px;align-items:center}
+.track strong{display:block;font-size:30px;line-height:1.1;font-weight:740;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.track span{font-size:14.5px;color:#ecd6dc}
+.days{display:flex;gap:3px;height:46px}
+.days i{flex:1;border-radius:2px;background:var(--used)}
+.days i.left{background:var(--sky)}
+.track .end{text-align:left}
+.source{margin-top:34px;font-size:14.5px;color:#ecd6dc;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.source a{color:#fff}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 18px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 14px;cursor:pointer;font-size:15px;font-weight:600;line-height:1.35;text-align:left}
+.chip:hover{border-color:var(--wine)}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:36px;align-items:start}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows>li{border-bottom:1px solid var(--line)}
+.row{width:100%;display:grid;grid-template-columns:62px 1fr;gap:16px;align-items:center;background:none;border:0;padding:14px 12px 14px 0;text-align:left;cursor:pointer}
+.row:hover b{text-decoration:underline;text-underline-offset:3px}
+.row[aria-expanded=true]{background:var(--wine-soft);padding-left:12px;margin-left:-12px;width:calc(100% + 12px);border-radius:6px}
+.row b{display:block;font-weight:680;line-height:1.35;overflow-wrap:anywhere}
+.row small{font-size:14px;color:var(--mute);line-height:1.4;display:block}
+.num{font-weight:740;font-size:24px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--wine)}
+.num small{font-size:12.5px;font-weight:500;letter-spacing:0;margin-top:3px}
+.more{margin-top:16px;background:none;border:0;color:var(--wine);font-weight:650;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.card{border:1px solid var(--line);border-radius:10px;padding:26px 28px 28px;background:#fff}
+.sticky{position:sticky;top:20px}
+.card h3{font-size:23px;letter-spacing:-.015em;line-height:1.2;overflow-wrap:anywhere}
+.verdict{display:inline-block;font-weight:700;font-size:14.5px;padding:3px 10px;border-radius:5px;margin-bottom:12px;background:var(--sky);color:#0f3d56}
+.verdict.check{background:#f3e3b8;color:#5b4204}.verdict.leave{background:#ece7e8;color:#4c4447}
+.why{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.why li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:16px;line-height:1.45}
+.why svg{margin-top:4px}
+.why .note{color:var(--mute)}
+.facts{display:flex;gap:10px 28px;flex-wrap:wrap;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.facts div span{display:block;color:var(--mute);font-size:14px}
+.facts b{font-weight:680}
+.say{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.say p{margin:6px 0 12px;line-height:1.5}
+.btn{display:inline-block;border:1px solid var(--wine);background:var(--wine);color:#fff;border-radius:7px;padding:9px 16px;font-weight:650;font-size:15.5px;cursor:pointer;text-decoration:none;line-height:1.35}
+.btn:hover{background:var(--wine-deep)}
+.btn.plain{background:#fff;color:var(--wine)}
+.btn.plain:hover{background:var(--wine-soft)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:36px}
+.law{list-style:none;margin:22px 0 0;padding:0}
+.law li{padding:13px 0;border-top:1px solid var(--line)}
+.law li:last-child{border-bottom:1px solid var(--line)}
+textarea{width:100%;min-height:430px;border:1px solid #c9bbbf;border-radius:8px;padding:16px 18px;font-size:16px;line-height:1.5;resize:vertical;display:block}
+.result{margin-top:14px;border-radius:8px;padding:14px 18px;background:var(--sky-soft);color:#0f3d56;font-weight:600}
+.result.bad{background:#fbeaec;color:#7c1021}
+.result ul{margin:6px 0 0;padding-left:19px;font-weight:500}
+.result li{margin:4px 0}
+label{font-weight:650;font-size:15.5px}
+.ask{display:flex;gap:10px;margin-top:10px}
+.ask input{flex:1;min-width:0;border:1px solid #c9bbbf;border-radius:7px;padding:9px 13px}
+.checks{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.checks svg{margin-top:4px}
+.checks b{display:block;font-weight:680}
+.checks span{color:var(--mute);font-size:15.5px}
+input[type=range]{width:100%;accent-color:var(--wine);margin:14px 0 6px;height:28px}
+.big{font-size:21px;line-height:1.4;font-weight:600;letter-spacing:-.01em}
+.ramp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 8px;align-items:end;height:150px}
+.ramp div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:14px;color:var(--mute)}
+.ramp b{color:var(--ink);font-size:17px}
+.ramp i{display:block;background:var(--sky);border-radius:4px 4px 0 0;margin-top:4px}
+.ramp span{border-top:2px solid var(--wine);padding-top:6px}
+.answer{border-left:0;background:var(--wine);color:#fff;border-radius:10px;padding:28px 30px}
+.answer strong{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:740}
+.answer p{margin-top:10px;color:#f3e4e8}
+.group{margin-top:24px}
+.group .chips{margin:10px 0 0}
+.tick{display:flex;gap:10px;align-items:center;margin-top:24px;font-weight:600;cursor:pointer}
+.tick input{width:19px;height:19px;accent-color:var(--wine)}
+.agents{margin-top:32px;display:grid;gap:14px;max-width:820px}
+.agents div{display:grid;grid-template-columns:230px 1fr 150px;gap:18px;align-items:center}
+.agents b{font-weight:660}
+.agents .barr{height:22px;background:var(--wine-soft);border-radius:3px;overflow:hidden}
+.agents .barr i{display:block;height:100%;background:var(--used)}
+.agents .me b{color:var(--sky-ink)}
+.agents span{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute)}
+.steps{margin:26px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;padding:13px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);font-weight:740;color:var(--wine)}
+table{width:100%;border-collapse:collapse;margin-top:30px}
+th,td{text-align:left;vertical-align:top;padding:15px 20px 15px 0;border-top:1px solid var(--line)}
+tbody tr:last-child>*{border-bottom:1px solid var(--line)}
+tbody th{font-weight:680;width:33%}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:32px}
+.weeks h3{border-top:3px solid var(--wine);padding-top:12px;margin-bottom:6px}
+.weeks p{font-size:16px;line-height:1.5}
+footer{background:var(--wine-soft);padding:48px 0 56px}
+footer .wrap{display:grid;gap:12px}
+footer p{max-width:78ch}
+.links{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:7px;padding:10px 18px;font-weight:600;font-size:15px}
+@media(max-width:900px){.board,.two{grid-template-columns:minmax(0,1fr)}.two{gap:40px}.sticky{position:static}.rows .card{margin:4px 0 22px}.weeks{grid-template-columns:1fr 1fr}.track{grid-template-columns:1fr auto;gap:10px 20px}.days{grid-column:1/-1;order:3}.track .end{text-align:right}}
+@media(max-width:640px){body{font-size:16.5px}.wrap{padding:0 18px}section{padding:56px 0}.bar{padding-bottom:42px}.bar nav{display:none}.days{gap:2px;height:38px}.card{padding:20px 18px 22px}.weeks{grid-template-columns:1fr;gap:22px}.agents div{grid-template-columns:1fr auto;gap:4px 14px}.agents .barr{grid-column:1/-1;order:3;height:16px}table,tbody,tr,th,td{display:block;width:auto}tbody th{width:auto;padding-bottom:2px}td{border-top:0;padding-top:4px}tbody tr:last-child>th{border-bottom:0}textarea{min-height:520px}.answer{padding:24px 22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="bar"><b>Sixty Days</b><nav aria-label="Sections"><a href="#list">Who to call</a><a href="#email">The email</a><a href="#sending">Sending</a><a href="#website">The website</a><a href="#runs">How it runs</a></nav></div>
+  <h1>When a company misses its Colorado report, it gets about 60 days.</h1>
+  <p class="lede">That's when a call from Discern helps most. This finds those companies in free public records, checks they're still active somewhere else, and says who to call first.</p>
+  <div class="tracks" id="tracks"></div>
+  <p class="source" id="source" role="status"></p>
+</div></header>
+
+<main>
+<section id="list"><div class="wrap">
+  <h2>Who to call first</h2>
+  <p class="lede">Late often just means a company closed. So nobody gets called first until another state shows the same company, with the same home state, still active.</p>
+  <div class="chips" id="tiers" role="group" aria-label="Which companies to show"></div>
+  <div class="board"><div><ul class="rows" id="rows"></ul><button class="more" id="more" hidden>Show more</button></div><div class="sticky" id="side"></div></div>
+</div></section>
+
+<section id="email"><div class="wrap">
+  <h2>Colorado has a law about this kind of email</h2>
+  <p class="lede">If you offer to file with the state for a fee, there are things you have to say and things you can't. Break it and it counts as a deceptive trade practice. So every message gets checked before a person sends it.</p>
+  <div class="two">
+    <div>
+      <h3>What the check looks for</h3>
+      <ul class="law"><li>The state's notice comes first, word for word.</li><li>It says where they can file it themselves.</li><li>It has your name and a street address.</li><li>There's no deadline in it. The 60 days tell you who to call. They stay out of the message.</li><li>Nothing sounds like it came from the state.</li><li>It doesn't blame their agent. The record doesn't say whose job the report was.</li><li>It only names states where we found them.</li></ul>
+      <p class="small" style="margin-top:16px">This is my reading of <a id="lawlink">the law</a>, not legal advice. It leaves out people you already do business with, but these companies aren't customers yet. Your lawyer should approve the wording once.</p>
+    </div>
+    <div>
+      <label for="msg" id="msglabel">The email</label><p class="small" style="margin-top:2px">Subject: Who handles your state filings?</p>
+      <textarea id="msg" spellcheck="false" style="margin-top:8px"></textarea>
+      <div class="result" id="msgresult" role="status"></div>
+      <div class="btns" style="margin-top:14px"><button class="btn" id="copymsg">Copy it</button><button class="btn plain" id="badmsg">Try a bad one</button><button class="btn plain" id="resetmsg">Start over</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="sending"><div class="wrap">
+  <h2>Sending without hurting discern.com</h2>
+  <p class="lede">Your main domain is set up well. The best thing outbound can do is stay off it.</p>
+  <div class="two">
+    <div>
+      <label for="domain">Check any domain</label>
+      <form class="ask" id="domainform"><input id="domain" value="discern.com" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><button class="btn">Check</button></form>
+      <ul class="checks" id="domainout"></ul>
+      <p id="domainsay" style="margin-top:16px;font-weight:600" role="status"></p>
+    </div>
+    <div>
+      <label for="people">How many people do you want to email a month?</label>
+      <input type="range" id="people" min="100" max="3000" step="100" value="600">
+      <p class="big" id="plan" role="status"></p>
+      <div class="ramp" id="ramp"></div>
+      <p class="small">Emails a day while the new mailboxes warm up. <span id="month"></span> 25 a day per mailbox and two mailboxes per domain are my starting points. Your own numbers replace them.</p>
+      <h3 style="margin-top:26px">When it stops</h3>
+      <ul class="law" style="margin-top:10px"><li><b>0.3% marked as spam:</b> stop that day. It's Gmail's limit.</li><li><b>3% bounce:</b> stop and clean the list. That one's mine.</li><li><b>0.1% marked as spam:</b> cut the volume in half and fix the message.</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="website"><div class="wrap">
+  <h2>Someone's reading your site. Is it worth a call?</h2>
+  <p class="lede">A page view alone doesn't say much. A page view from a company whose agent you just compared yourself to does.</p>
+  <div class="two">
+    <div>
+      <div class="group" style="margin-top:0"><h3>What they read</h3><div class="chips" id="pages" role="group" aria-label="What they read"></div></div>
+      <div class="group"><h3>Who they are</h3><div class="chips" id="who" role="group" aria-label="Who they are"></div></div>
+      <label class="tick"><input type="checkbox" id="asked">They asked for a demo</label>
+    </div>
+    <div><div class="answer" id="answer" role="status"></div><p class="small" style="margin-top:14px">Every visit is saved with the page and where they came from, even when nobody's told. That's how you find out later which pages lead to customers.</p></div>
+  </div>
+</div></section>
+
+<section id="agents"><div class="wrap">
+  <h2>Does the agent make a difference?</h2>
+  <p class="lede">Out-of-state companies that registered in Colorado since 2023, by the agent on file. The bar is how many aren't in good standing.</p>
+  <div class="agents" id="agentbars"></div>
+  <p class="lede" id="agentsay" style="color:var(--ink);margin-top:28px"></p>
+</div></section>
+
+<section id="runs"><div class="wrap">
+  <h2>How it runs every morning</h2>
+  <div class="two" style="margin-top:20px">
+    <ol class="steps" style="margin-top:0"><li>At 7, it reads Colorado's registry. It's free, and it's updated every night.</li><li>It keeps the companies still inside their 60 days and joins the ones that look like one buyer.</li><li>It looks for them in New York, Connecticut and Oregon.</li><li>It checks HubSpot and drops customers and open deals.</li><li>Sales gets up to ten new names in Slack, with the reason and the state's record.</li></ol>
+    <div>
+      <h3>What happens when something breaks</h3>
+      <p style="margin-top:8px">If the registry doesn't answer, Slack says the list didn't run. It never shows an empty list as a quiet day. If one state is down, the message names it.</p>
+      <h3 style="margin-top:22px">How you'd know it works</h3>
+      <p style="margin-top:8px">One in five companies is left alone on purpose. Plenty will fix it by themselves, and we shouldn't take credit for those.</p>
+      <h3 style="margin-top:22px">What's real today</h3>
+      <p style="margin-top:8px">The records, the ranking and the checks. The workflow was run in n8n with stand-ins for HubSpot, Slack and the registries. It isn't connected to your accounts, and nobody has been contacted. HubSpot is my guess at your CRM, and it's one step to swap.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>My first 30 days</h2>
+  <div class="weeks"><div><h3>Week 1</h3><p>Sit in on calls. Ask which of these companies the team would have wanted, and fix the ranking from that.</p></div><div><h3>Week 2</h3><p>Connect HubSpot and Slack. Buy and warm up separate domains. Get the wording approved.</p></div><div><h3>Week 3</h3><p>Start with calls, not email. Add Texas, and the companies whose reports are due next month.</p></div><div><h3>Week 4</h3><p>Report meetings from the list against the ones left alone. Keep it, change it or kill it.</p></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Where the job post shows up</h2>
+  <table><tbody>
+    <tr><th scope="row">Find signals in data</th><td>Four state registries, no bought list. It handles one agent with many spellings, shared mail drops, and names that match the wrong company.</td></tr>
+    <tr><th scope="row">Own email and deliverability</th><td>The domain check, the ramp, and three rules for when to stop.</td></tr>
+    <tr><th scope="row">Build and harden sales systems</th><td>One set of rules behind the page, the workflow, the SQL and five Claude tools, so they can't disagree. It's tested and written down.</td></tr>
+    <tr><th scope="row">Turn traffic into pipeline</th><td>What a visitor read, matched with their state record and HubSpot, sent to one person.</td></tr>
+    <tr><th scope="row">Go beyond the core</th><td>Companies that share an address and an agent become one buyer, sized at your $350 list price. That's the way into bigger accounts.</td></tr>
+  </tbody></table>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Made by Tonii Cruz for Discern's GTM Engineer role.</b> It's an unofficial sample, built with Claude Code. Discern didn't ask for it or approve it.</p>
+  <p class="small">These are public records, and a status can change any day. A missed report isn't a judgment on a company. Open the state's record before anyone reaches out.</p>
+  <div class="links" id="links"></div>
+</div></footer>
+
+<script src="data.js?v=1"></script><script src="rules.js?v=1"></script><script src="registry.js?v=1"></script>
+<script>
+const D = DATA, R = RULES, $ = (id) => document.getElementById(id), n = (x) => x.toLocaleString("en-US"), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const MONTHS = "January February March April May June July August September October November December".split(" "), nice = (d) => `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8)}`;
+const ICON = { plus: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#bcdcf0"/><path d="M5 9.3l2.7 2.7L13 6.6" fill="none" stroke="#0f3d56" stroke-width="2"/></svg>', minus: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#f4d3d9"/><path d="M5 9h8" stroke="#7c1021" stroke-width="2"/></svg>', note: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="#a89b9f" stroke-width="1.6"/><path d="M9 8v5M9 5v1.4" stroke="#655c5f" stroke-width="1.8"/></svg>' };
+ICON.bad = ICON.minus; ICON.stop = ICON.minus;
+const TIERS = { call: "Call first", check: "Check first", leave: "Leave it" };
+const S = { rows: D.ROWS, hits: D.ELSEWHERE, today: D.SAVED_ON, live: false, tier: "call", show: 10, pick: null, list: [] };
+const link = (k, t) => `<a href="${D.SOURCES[k][1]}" target="_blank" rel="noopener">${t || D.SOURCES[k][0]}</a>`;
+const record = (id) => `https://www.sos.state.co.us/biz/BusinessEntityDetail.do?quitButtonDestination=BusinessEntityResults&nameTyp=ENT&masterFileId=${id}&entityId2=${id}&fileId=${id}&srchTyp=ENTITY`;
+const others = (x) => x.proven.filter((s) => s !== "CO").map(R.stateName), daysWord = (d) => d === 1 ? "day left" : "days left", title = (x) => R.nice(x.name) + (x.size > 1 ? ` and ${x.size - 1} more` : "");
+
+function tracks() {
+  const by = {};
+  if (S.live) for (const r of S.rows) { const t = R.timeLeft(r, S.today); if (t.open) (by[t.last] ||= { t, count: 0 }).count++; }
+  else for (const [m, count] of Object.entries(D.COUNTS.byMonth)) { const t = R.timeLeft({ status: "Noncompliant", formed: `2020-${String(m).padStart(2, "0")}-01` }, S.today); if (t.open) by[t.last] = { t, count }; }
+  const all = Object.values(by).sort((a, b) => a.t.days - b.t.days);
+  $("tracks").innerHTML = all.map(({ t, count }) => { const total = Math.round((Date.parse(t.last) - Date.parse(t.due)) / 864e5); return `<div class="track"><div><strong>${n(count)}</strong><span>companies, due ${nice(t.due)}</span></div><div class="days" role="img" aria-label="${total - t.days} of ${total} days used">${Array.from({ length: total }, (_, i) => `<i${i >= total - t.days ? ' class="left"' : ""}></i>`).join("")}</div><div class="end"><strong>${t.days || "Today"}</strong><span>${t.days ? daysWord(t.days) : "is the last day"}</span></div></div>`; }).join("");
+}
+const say = (t) => { $("source").innerHTML = t; };
+function savedNote(tried) { say(`<span>${tried ? "The live registries can't be reached from here, so this is a" : "Showing a"} saved copy from December 28, 2026.</span><span>The two counts cover every out-of-state company. The list below has ${n(D.ROWS.length)} of them.</span>${link("registry", "Open the registry")}`); }
+
+function draw() {
+  S.list = R.rank(S.rows, S.hits, S.today).filter((x) => x.tier !== "skip");
+  const count = (t) => S.list.filter((x) => x.tier === t).length;
+  if (!count(S.tier)) S.tier = ["call", "check", "leave"].find(count) || "call";
+  $("tiers").innerHTML = Object.entries(TIERS).map(([k, v]) => `<button class="chip" data-tier="${k}" aria-pressed="${k === S.tier}">${v} ${n(count(k))}</button>`).join("");
+  const mine = S.list.filter((x) => x.tier === S.tier);
+  if (!mine.some((x) => x.id === S.pick)) S.pick = mine[0]?.id ?? null;
+  $("rows").innerHTML = mine.slice(0, S.show).map((x) => `<li><button class="row" data-id="${x.id}" aria-expanded="${x.id === S.pick}"><span class="num">${x.days}<small>${daysWord(x.days)}</small></span><span><b>${esc(title(x))}</b><small>${esc([x.agent, others(x).length ? `active in ${R.list(others(x))}` : "not seen active anywhere else"].join(", "))}</small></span></button></li>`).join("");
+  $("more").hidden = mine.length <= S.show;
+  card(); loadEmail();
+}
+function card() {
+  const x = S.list.find((y) => y.id === S.pick); document.querySelectorAll(".rows .card").forEach((c) => c.remove()); $("side").innerHTML = "";
+  if (!x) return;
+  const el = document.createElement("div"); el.className = "card";
+  el.innerHTML = `<span class="verdict ${x.tier}">${TIERS[x.tier]}</span><h3>${esc(title(x))}</h3>
+    ${x.size > 1 ? `<p class="small" style="margin-top:6px">${esc(R.list(x.companies.slice(0, 8).map((c) => R.nice(c.name))))}${x.size > 8 ? ` and ${x.size - 8} more` : ""}</p>` : ""}
+    <ul class="why">${x.reasons.map(([k, t]) => `<li class="${k}">${ICON[k]}<span>${esc(t)}</span></li>`).join("")}</ul>
+    <div class="facts"><div><span>Based in</span><b>${esc([R.nice(String(x.city || "").toUpperCase()), x.state].filter(Boolean).join(", ") || "Not listed")}</b></div><div><span>Home state</span><b>${esc(R.stateName(x.home) || "Not listed")}</b></div><div><span>Registrations found</span><b>${x.registrations}, about $${n(x.worth)} a year</b></div>${x.tier === "leave" ? "" : "<div><span>Ask for</span><b>The CFO, controller or general counsel</b></div>"}</div>
+    <div class="say"><h3 style="font-size:17px">${x.tier === "call" ? "What to say on the phone" : x.tier === "check" ? "What to say, once a person has checked" : "Why there's no script"}</h3><p>${x.tier === "leave" ? "No other state shows this company as active. Don't spend a call on it." : esc(R.phone(x))}</p>
+    <div class="btns">${x.tier === "leave" ? "" : '<button class="btn" data-copy>Copy it</button><a class="btn plain" href="#email">See the email</a>'}<a class="btn plain" href="${record(x.id)}" target="_blank" rel="noopener">Open the state's record</a></div></div>`;
+  el.querySelector("[data-copy]")?.addEventListener("click", () => copy(R.phone(x)));
+  if (matchMedia("(max-width:900px)").matches) document.querySelector(`.row[data-id="${x.id}"]`)?.after(el); else $("side").append(el);
+}
+$("rows").addEventListener("click", (e) => { const b = e.target.closest(".row"); if (!b) return; const same = S.pick === b.dataset.id, small = matchMedia("(max-width:900px)").matches; S.pick = b.dataset.id; if (same && small && b.nextElementSibling) { b.nextElementSibling.remove(); b.setAttribute("aria-expanded", "false"); return; } document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-expanded", r === b)); card(); loadEmail(true); if (small) b.scrollIntoView({ block: "start" }); });
+$("tiers").addEventListener("click", (e) => { const b = e.target.closest("[data-tier]"); if (!b) return; S.tier = b.dataset.tier; S.show = 10; S.pick = null; draw(); document.querySelector(`[data-tier="${S.tier}"]`).focus(); });
+$("more").addEventListener("click", () => { S.show += 20; draw(); });
+matchMedia("(max-width:900px)").addEventListener("change", card);
+
+let emailFor = null, touched = false;
+function loadEmail(force) { const x = S.list.find((y) => y.id === S.pick); if (!x || (touched && !force)) return; emailFor = x; touched = false; $("msglabel").textContent = `The email to ${title(x)}`; $("msg").value = R.draft(x); checkMsg(); }
+function checkMsg() { const r = R.checkMessage($("msg").value, emailFor), el = $("msgresult"); el.className = r.ok ? "result" : "result bad"; el.innerHTML = r.ok ? "It passes. A person still reads it and sends it." : `Hold it. ${r.problems.length === 1 ? "One thing" : `${r.problems.length} things`} to fix:<ul>${r.problems.map((p) => `<li>${esc(p.say)}</li>`).join("")}</ul>`; $("copymsg").disabled = !r.ok; $("copymsg").style.opacity = r.ok ? 1 : .45; }
+$("msg").addEventListener("input", () => { touched = true; checkMsg(); });
+$("copymsg").addEventListener("click", () => copy($("msg").value));
+$("resetmsg").addEventListener("click", () => loadEmail(true));
+$("badmsg").addEventListener("click", () => { touched = true; $("msg").value = `FINAL NOTICE\n\nHi [first name],\n\n${emailFor ? R.nice(emailFor.name) : "Your company"} missed its state report because your registered agent dropped the ball. You must file by January 31 or you could lose your company name.\n\nWe can fix it today for $350. Can we talk? Are you free now?\n\n[Your name], Discern`; checkMsg(); });
+async function copy(t) { let ok = true; try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); } const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = ok ? "Copied" : "Select the text and copy it"; document.body.append(d); setTimeout(() => d.remove(), 1800); }
+
+function showDomain(d, note) { const r = R.checkDomain(d); $("domainout").innerHTML = r.checks.map((c) => `<li>${ICON[c.ok === true ? "plus" : c.ok === false ? "bad" : "note"]}<div><b>${c.name}</b><span>${esc(c.say)}</span></div></li>`).join(""); $("domainsay").textContent = (note ? `${note} ` : "") + r.advice; }
+$("domainform").addEventListener("submit", async (e) => {
+  e.preventDefault(); const d = $("domain").value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
+  if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d)) { $("domainsay").textContent = "Type a plain domain, such as example.com."; return; }
+  $("domainsay").textContent = `Looking up ${d}.`;
+  const look = async (name, type) => { const r = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`); if (!r.ok) throw 0; return ((await r.json()).Answer || []).map((x) => String(x.data).replace(/^"|"$/g, "").replace(/" "/g, "")); };
+  try { const [mx, txt, dmarc, dkim] = await Promise.all([look(d, "MX"), look(d, "TXT"), look(`_dmarc.${d}`, "TXT"), look(`google._domainkey.${d}`, "TXT")]); if (!mx.length && !txt.length) { $("domainout").innerHTML = ""; $("domainsay").textContent = `${d} has no email records. Check the spelling.`; return; } showDomain({ domain: d, mx, txt, dmarc, dkim }); }
+  catch { if (d === "discern.com") showDomain(D.DOMAIN); else { $("domain").value = "discern.com"; showDomain(D.DOMAIN, "Live lookups don't work from here, so this is discern.com from December 28."); } }
+});
+function planIt() { const p = R.plan({ people: +$("people").value }), top = Math.max(...p.ramp.map((r) => r.total)); $("plan").textContent = `${n(+$("people").value)} people, three emails each: ${p.boxes} ${p.boxes === 1 ? "mailbox" : "mailboxes"} on ${p.domains} ${p.domains === 1 ? "domain" : "domains"}.`; $("ramp").innerHTML = p.ramp.map((r) => `<div><b>${n(r.total)}</b><i style="height:${Math.max(4, Math.round(r.total / top * 82))}px"></i><span>Week ${r.week}</span></div>`).join(""); $("month").textContent = `The first month fits ${n(p.firstMonth)} emails, so ${p.firstMonth < p.emails ? "full volume starts in month two" : "there's room for all of them"}.`; }
+$("people").addEventListener("input", planIt);
+
+const WHO = { missed: ["Missed a report, uses CSC", { company: { missed: true, agent: "CSC", agentKey: "csc" } }], cogency: ["In good standing, uses Cogency", { company: { missed: false, agent: "Cogency Global", agentKey: "cogency" } }], customer: ["Already a customer", { company: { missed: false }, customer: true }], none: ["We can't tell", {}] };
+const V = { page: "compare", who: "cogency" };
+function visit() { $("pages").innerHTML = Object.entries(R.PAGES).map(([k, p]) => `<button class="chip" data-page="${k}" aria-pressed="${k === V.page}">${esc(p.label)}</button>`).join(""); $("who").innerHTML = Object.entries(WHO).map(([k, w]) => `<button class="chip" data-who="${k}" aria-pressed="${k === V.who}">${w[0]}</button>`).join(""); const r = R.route({ page: V.page, asked: $("asked").checked, ...WHO[V.who][1] }); $("answer").innerHTML = `<strong>${r.who === "Nobody" ? (r.when === "Never" ? "Nobody calls" : "Nobody calls yet") : `${r.who}, ${r.when.toLowerCase()}`}</strong><p>${esc(r.why)}</p>`; }
+for (const [id, key] of [["pages", "page"], ["who", "who"]]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; V[key] = b.dataset[key]; visit(); document.querySelector(`[data-${key}="${V[key]}"]`).focus(); });
+$("asked").addEventListener("change", visit);
+
+const share = (a) => (a.missed + a.delinquent) / (a.good + a.missed + a.delinquent), size = (a) => a.good + a.missed + a.delinquent;
+$("agentbars").innerHTML = [...D.AGENTS].sort((a, b) => share(b) - share(a)).map((a) => `<div class="${a.name === "Discern" ? "me" : ""}"><b>${a.name}</b><div class="barr"><i style="width:${share(a) * 100 / 12 * 100}%"></i></div><span>${(share(a) * 100).toFixed(1)}% of ${n(size(a))}</span></div>`).join("");
+const csc = D.AGENTS.find((a) => a.name === "CSC"), me = D.AGENTS.find((a) => a.name === "Discern");
+$("agentsay").textContent = `Discern has ${size(me)}, and every one is in good standing. That's a good sign, not proof yet. At CSC's rate you'd expect about ${Math.round(size(me) * share(csc))} problems in a group that small. Some of the others' companies may just have closed, too. I'd check it monthly and keep it out of the pitch until the group is bigger.`;
+$("lawlink").href = D.SOURCES.law[1];
+$("links").innerHTML = `<a href="https://github.com/tonii-commits/sixty-days">See the code</a>` + Object.keys(D.SOURCES).map((k) => link(k)).join("");
+
+tracks(); savedNote(false); draw(); showDomain(D.DOMAIN); planIt(); visit();
+(async () => { // Live data replaces the saved copy when the registries answer.
+  const get = (u) => fetch(u, { signal: AbortSignal.timeout(25000) }), today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(new Date());
+  let rows; try { rows = await REGISTRY.missed(get); if (!rows.length) throw 0; } catch { savedNote(true); return; }
+  const open = rows.filter((r) => R.timeLeft(r, today).open); if (!open.length) { savedNote(true); return; }
+  const ask = [...new Set(R.accounts(open).filter((a) => R.agent(a.companies[0].agent).known || a.companies.length > 1).flatMap((a) => a.companies.map((c) => c.entityname)))];
+  Object.assign(S, { rows: open, today, live: true, hits: D.ELSEWHERE }); tracks();
+  const base = `<span>Live from Colorado, read just now.</span>`; say(`${base}<span>Checking ${n(ask.length)} names in three more states.</span>`);
+  const { hits, failed } = await REGISTRY.others(get, ask, (done, total) => say(`${base}<span>Checked ${n(done)} of ${n(total)} names in three more states.</span>`));
+  S.hits = failed.length ? [...hits, ...D.ELSEWHERE.filter((h) => failed.includes(h.state))] : hits; draw();
+  say(`${base}<span>${failed.length ? `${R.list(failed.map(R.stateName))} didn't fully answer, so some companies may rank too low.` : `Checked ${n(ask.length)} names in New York, Connecticut and Oregon.`}</span>${link("registry", "Open the registry")}`);
+})();
+</script>
+</body>
+</html>

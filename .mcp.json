@@ -1,0 +1,1 @@
+{ "mcpServers": { "sixty-days": { "command": "node", "args": ["mcp/server.js"] } } }
