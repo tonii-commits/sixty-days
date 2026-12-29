@@ -77,6 +77,8 @@ test("the domain check reads real records", () => {
   const none = R.checkDomain({ domain: "x.com", mx: [], txt: [], dmarc: [], dkim: [] }); assert.match(none.advice, /Fix the red/); assert.equal(none.checks[1].ok, null);
   assert.equal(R.checkDomain({ domain: "x.com", txt: ["v=spf1 -all", "v=spf1 include:a.com ~all"], dmarc: ["v=DMARC1; p=none"] }).checks[0].ok, false);
 });
+test("one sender or several reads right", () => { const say = (txt) => R.checkDomain({ domain: "x.com", txt: [txt] }).checks[0].say; assert.match(say("v=spf1 include:a.com ~all"), /a\.com is the only sender on/); assert.match(say("v=spf1 include:a.com include:b.com ~all"), /a\.com and b\.com are the only senders on/); });
+test("states are always listed in the same order", () => { const h = (s) => ({ state: s, name: "Acme, Inc.", home: "DE", status: "Active" }); assert.deepEqual(R.rate({ id: "1", companies: [row()] }, ["OR", "NY", "CT"].map(h), "2026-12-28").proven, ["CT", "NY", "OR"]); });
 test("the sending plan adds up", () => { const p = R.plan({ people: 400 }); assert.deepEqual([p.emails, p.perDay, p.boxes, p.domains], [1200, 60, 3, 2]); assert.deepEqual(p.ramp.map((r) => r.total), [15, 30, 45, 75]); assert.equal(p.firstMonth, 825); });
 test("sending stops on the numbers", () => {
   assert.equal(R.health({ sent: 1000, bounced: 5, spamRate: 0.3 }).state, "stop"); assert.equal(R.health({ sent: 100, bounced: 3 }).state, "stop"); assert.equal(R.health({ sent: 1000, bounced: 5, spamRate: 0.1 }).state, "slow"); assert.equal(R.health({ sent: 120, bounced: 0 }).state, "wait"); assert.equal(R.health({ sent: 1000, bounced: 5, spamRate: 0.05 }).state, "go");

@@ -257,7 +257,7 @@ footer p{max-width:78ch}
   <div class="links" id="links"></div>
 </div></footer>
 
-<script src="data.js?v=2"></script><script src="rules.js?v=2"></script><script src="registry.js?v=2"></script>
+<script src="data.js?v=3"></script><script src="rules.js?v=3"></script><script src="registry.js?v=3"></script>
 <script>
 const D = DATA, R = RULES, $ = (id) => document.getElementById(id), n = (x) => x.toLocaleString("en-US"), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MONTHS = "January February March April May June July August September October November December".split(" "), nice = (d) => `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8)}`;
@@ -304,7 +304,7 @@ function card() {
   el.querySelector("[data-copy]")?.addEventListener("click", () => copy(R.phone(x)));
   if (matchMedia("(max-width:900px)").matches) document.querySelector(`.row[data-id="${x.id}"]`)?.after(el); else $("side").append(el);
 }
-$("rows").addEventListener("click", (e) => { const b = e.target.closest(".row"); if (!b) return; const same = S.pick === b.dataset.id, small = matchMedia("(max-width:900px)").matches; S.pick = b.dataset.id; if (same && small && b.nextElementSibling) { b.nextElementSibling.remove(); b.setAttribute("aria-expanded", "false"); return; } document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-expanded", r === b)); card(); loadEmail(true); if (small) b.scrollIntoView({ block: "start" }); });
+$("rows").addEventListener("click", (e) => { const b = e.target.closest(".row"); if (!b) return; const same = S.pick === b.dataset.id, small = matchMedia("(max-width:900px)").matches; S.pick = b.dataset.id; S.chosen = true; if (same && small && b.nextElementSibling) { b.nextElementSibling.remove(); b.setAttribute("aria-expanded", "false"); return; } document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-expanded", r === b)); card(); loadEmail(true); if (small) b.scrollIntoView({ block: "start" }); });
 $("tiers").addEventListener("click", (e) => { const b = e.target.closest("[data-tier]"); if (!b) return; S.tier = b.dataset.tier; S.show = 10; S.pick = null; draw(); document.querySelector(`[data-tier="${S.tier}"]`).focus(); });
 $("sort").addEventListener("change", (e) => { S.sort = e.target.value; S.show = 10; S.pick = null; draw(); });
 $("more").addEventListener("click", () => { S.show += 20; draw(); });
@@ -353,7 +353,7 @@ tracks(); savedNote(false); draw(); showDomain(D.DOMAIN); planIt(); visit();
   Object.assign(S, { rows: open, today, live: true, hits: D.ELSEWHERE }); tracks();
   const base = `<span>Live from Colorado, read just now.</span>`; say(`${base}<span>Checking ${n(ask.length)} names in three more states.</span>`);
   const { hits, failed } = await REGISTRY.others(get, ask, (done, total) => say(`${base}<span>Checked ${n(done)} of ${n(total)} names in three more states.</span>`));
-  S.hits = failed.length ? [...hits, ...D.ELSEWHERE.filter((h) => failed.includes(h.state))] : hits; draw();
+  S.hits = failed.length ? [...hits, ...D.ELSEWHERE.filter((h) => failed.includes(h.state))] : hits; if (!S.chosen) S.pick = null; draw();
   say(`${base}<span>${failed.length ? `${R.list(failed.map(R.stateName))} didn't fully answer, so some companies may rank too low.` : `Checked ${n(ask.length)} names in New York, Connecticut and Oregon.`}</span>${link("registry", "Open the registry")}`);
 })();
 </script>
