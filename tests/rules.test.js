@@ -79,6 +79,15 @@ test("the domain check reads real records", () => {
 });
 test("one sender or several reads right", () => { const say = (txt) => R.checkDomain({ domain: "x.com", txt: [txt] }).checks[0].say; assert.match(say("v=spf1 include:a.com ~all"), /a\.com is the only sender on/); assert.match(say("v=spf1 include:a.com include:b.com ~all"), /a\.com and b\.com are the only senders on/); });
 test("states are always listed in the same order", () => { const h = (s) => ({ state: s, name: "Acme, Inc.", home: "DE", status: "Active" }); assert.deepEqual(R.rate({ id: "1", companies: [row()] }, ["OR", "NY", "CT"].map(h), "2026-12-28").proven, ["CT", "NY", "OR"]); });
+test("a company's own name never trips the check, but the same word anywhere else still does", () => {
+  const hits = [{ state: "NY", home: "DE", status: "Active" }, { state: "OR", home: "DE", status: "Active" }];
+  for (const name of ["Afinida Risk Management, Inc.", "URGENT CARE HOLDINGS, INC.", "Texas Oil & Gas, LLC", "30 Days Fitness LLC", "Last Chance Ranch, L.L.C.", "Serious Fun Inc", "May 1/2 Brewing Co.", "Deadline Media, Inc.", "Friday's of Florida Inc.", "Invoice Cloud, Inc.", "Who's Next? LLC", "St. Mary's Compliance Division Corp.", "Must Have (USA), Inc", "O'Brien Dissolving Co", "Penalty Box LLC", "WEST VIRGINIA COAL CO", "A+ Fines $ Group"]) {
+    const group = [row({ entityname: name }), row({ entityid: "2", entityname: `${name} Two` })];
+    for (const companies of [group.slice(0, 1), group]) { const x = R.rate({ id: "1", companies }, hits.map((h) => ({ ...h, name })), "2026-12-28"), r = R.checkMessage(R.draft(x), x); assert.equal(r.state, "pass", `${name}: ${JSON.stringify(r)}`); }
+  }
+  const x = R.rate({ id: "1", companies: [row({ entityname: "Afinida Risk Management, Inc." })] }, [], "2026-12-28");
+  assert.equal(R.checkMessage(R.draft(x).replace("Who keeps", "Your company is at risk. Who keeps"), x).state, "hold");
+});
 test("the sending plan adds up", () => { const p = R.plan({ people: 400 }); assert.deepEqual([p.emails, p.perDay, p.boxes, p.domains], [1200, 60, 3, 2]); assert.deepEqual(p.ramp.map((r) => r.total), [15, 30, 45, 75]); assert.equal(p.firstMonth, 825); });
 test("sending stops on the numbers", () => {
   assert.equal(R.health({ sent: 1000, bounced: 5, spamRate: 0.3 }).state, "stop"); assert.equal(R.health({ sent: 100, bounced: 3 }).state, "stop"); assert.equal(R.health({ sent: 1000, bounced: 5, spamRate: 0.1 }).state, "slow"); assert.equal(R.health({ sent: 120, bounced: 0 }).state, "wait"); assert.equal(R.health({ sent: 1000, bounced: 5, spamRate: 0.05 }).state, "go");
